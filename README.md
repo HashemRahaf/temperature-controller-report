@@ -1,6 +1,6 @@
 # Project report website
 
-Static website (HTML, CSS, a little JavaScript). No framework, no server code, no external requests.
+Static website (HTML, CSS, a little JavaScript). No framework and no server code. The only external content is the embedded YouTube player for the project video.
 
 ## Layout
 | Path | Content |
@@ -15,7 +15,7 @@ Static website (HTML, CSS, a little JavaScript). No framework, no server code, n
 python build.py            # build and check
 python build.py --serve    # build, then open http://localhost:8765
 ```
-Before publishing, set `author` and `video_url` (a link in the footer; the video itself is not part of the site) in `SITE` at the top of `build.py`.
+Before publishing, set `author` and `video_url` (shown as a player on the overview page and as a link in the footer) in `SITE` at the top of `build.py`.
 
 ## Publish
 Upload the content of `docs/`:

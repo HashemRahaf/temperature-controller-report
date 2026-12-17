@@ -48,6 +48,22 @@ SECRET_PATTERNS = [
 ]
 
 
+def video_embed():
+    """Embedded player for the project video (YouTube, privacy-enhanced domain). Empty without a link."""
+    m = re.search(r"(?:youtu\.be/|[?&]v=|/embed/)([A-Za-z0-9_-]{11})", SITE["video_url"])
+    if not m:
+        return ""
+    return (
+        '<section id="video" data-noindex>\n<h2>Project video</h2>\n'
+        '<div class="video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/' + m.group(1) + '" '
+        'title="Project video: temperature control on an Arduino" loading="lazy" allowfullscreen '
+        'allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '
+        'referrerpolicy="strict-origin-when-cross-origin"></iframe></div>\n'
+        '<p class="sketch-note">The video is hosted on YouTube. <a href="' + html.escape(SITE["video_url"]) +
+        '">Open it on YouTube</a> if the player does not load.</p>\n</section>\n'
+    )
+
+
 class Fragment:
     def __init__(self, path):
         text = path.read_text(encoding="utf-8")
@@ -62,7 +78,7 @@ class Fragment:
         self.nav = meta.get("nav", self.title)
         self.order = int(meta.get("order", 99))
         self.desc = meta.get("description", "")
-        self.body = body.strip() + "\n"
+        self.body = body.strip().replace("{{VIDEO}}", video_embed()) + "\n"
         self.script = meta.get("script", "")        # extra page scripts, comma separated
         self.url = "index.html" if self.slug == "index" else f"{self.slug}.html"
 
