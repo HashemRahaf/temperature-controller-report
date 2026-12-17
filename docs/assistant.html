@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask the report &ndash; Standalone Temperature Controller</title>
+<meta name="description" content="A search assistant that answers questions from this report only, shows its sources and refuses when it cannot find an answer.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="inner">
+<a class="brand" href="index.html">Standalone Temperature Controller</a>
+<nav aria-label="Main"><ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="hardware.html">Hardware</a></li>
+<li><a href="control.html">Control</a></li>
+<li><a href="software.html">Software</a></li>
+<li><a href="security.html">Security</a></li>
+<li><a href="discussion.html">Discussion</a></li>
+<li><a href="assistant.html" aria-current="page">Ask the report</a></li>
+<li><a href="ai-use.html">AI use</a></li>
+</ul></nav>
+</div></header>
+<main id="main">
+<section id="ask">
+<p class="eyebrow">Tool</p>
+<h1>Ask the report</h1>
+<p class="lead">Type a question about the project. The assistant finds the matching sections of this site, quotes the best sentences and links to the sources. If nothing matches, it says so.</p>
+<form id="ask-form" class="ask" role="search">
+<label for="q" class="sr">Question</label>
+<input id="q" type="search" placeholder="For example: how is the controller tuned?" autocomplete="off">
+<button class="btn primary" type="submit">Ask</button>
+</form>
+<div class="chips" id="chips" aria-label="Example questions"></div>
+<div id="answer" aria-live="polite"></div>
+<noscript><p>This tool needs JavaScript. All content is also available on the other pages.</p></noscript>
+</section>
+
+<section id="context-view">
+<h2>The context behind the answer</h2>
+<p>A language model never sees the whole report, only a small selection. This view shows what that selection would be for the last question: the rules, the question and the passages that fit in the budget.</p>
+<label for="budget">Token budget: <output id="budget-o">600</output></label><br>
+<input id="budget" type="range" min="150" max="1200" step="50" value="600" style="max-width:340px;width:100%">
+<div id="context"><p>Ask a question to see the context.</p></div>
+</section>
+
+<section id="how">
+<h2>How it works</h2>
+<ol>
+<li><strong>Source of truth.</strong> The build script cuts every page into sections. Each section is one passage with a title, a page and a link. <span id="corpus-info"></span></li>
+<li><strong>Ranking.</strong> The question is split into words, common words are dropped and the rest are reduced to a stem. Sections are ranked with BM25, a standard keyword scoring method: rare words count more, and a word in a section title counts three times.</li>
+<li><strong>Refusal.</strong> If the best section does not contain enough of the question&rsquo;s words, weighted by how rare they are, the assistant refuses. A word that appears nowhere on the site counts most.</li>
+<li><strong>Packing.</strong> Passages are added in rank order until the token budget is used. Weak passages are left out even if there is room.</li>
+<li><strong>Answer.</strong> The answer is made of sentences copied from the passages, each with a citation. Nothing is generated.</li>
+</ol>
+<div class="callout"><strong>Why no language model?</strong>
+<p>A static site cannot hold an API key safely, because anything in the page is public. Retrieval alone also cannot invent a number. The cost is that the assistant matches words, not meaning: a question phrased with very different words may be missed. A production version would add embeddings for meaning-based search and a server that holds the key and keeps the same rules (only these passages, cite, refuse).</p></div>
+</section>
+
+<section id="selftest">
+<h2>Self-test</h2>
+<p>The retrieval is tested with fixed questions. For each question one or more sections must appear in the top three results. Questions about things that are not in the report must be refused.</p>
+<button type="button" class="btn" id="run-test">Run self-test</button>
+<div id="test-out" aria-live="polite"></div>
+</section>
+</main>
+<footer class="site-footer">
+<p>Author: Rahaf Hashem &middot; Project report, 2026-12-17. Data shown is from tests on a simulated process unless stated otherwise.</p>
+<p><a href="https://youtu.be/1isFEhPkXk8">Project video</a> &middot; The use of AI in this work is documented on the <a href="ai-use.html">AI use</a> page.</p>
+</footer>
+<script src="js/corpus.js" defer></script>
+<script src="js/rag.js" defer></script>
+<script src="js/assistant.js" defer></script>
+</body>
+</html>

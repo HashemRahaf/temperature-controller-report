@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software &ndash; Standalone Temperature Controller</title>
+<meta name="description" content="Program structure, safety functions, cloud channels and the operator screen of the temperature controller.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="inner">
+<a class="brand" href="index.html">Standalone Temperature Controller</a>
+<nav aria-label="Main"><ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="hardware.html">Hardware</a></li>
+<li><a href="control.html">Control</a></li>
+<li><a href="software.html" aria-current="page">Software</a></li>
+<li><a href="security.html">Security</a></li>
+<li><a href="discussion.html">Discussion</a></li>
+<li><a href="assistant.html">Ask the report</a></li>
+<li><a href="ai-use.html">AI use</a></li>
+</ul></nav>
+</div></header>
+<main id="main">
+<section id="sw-intro">
+<p class="eyebrow">Methods</p>
+<h1>Software</h1>
+<p class="lead">Three programs work together: the controller firmware, a cloud service that stores data and commands, and a PC application for the operator.</p>
+</section>
+
+<section id="structure">
+<h2>Controller firmware</h2>
+<p>The firmware runs a control step every 100 ms. Each step does the same things in the same order:</p>
+<ol>
+<li>Read the setpoint dial. It takes over only when moved more than 0.5 &deg;C, so a command from the operator is not overwritten by dial noise.</li>
+<li>Read both sensors and filter them.</li>
+<li>Take the process measurement (from the simulator, with 0.2 &deg;C simulated noise) and filter it.</li>
+<li>Check the over-temperature limit.</li>
+<li>Compute the control signal, or force it to 0 V on a fault.</li>
+<li>Write the output and the lamps, then advance the simulator with the same control signal.</li>
+</ol>
+<p>Every 20 s the firmware uploads data and, 10 s offset, reads the command channel. Both use secure HTTPS connections. Uploads are done in one blocking step: typically 1.6 s, worst case seen 4.5 s. During that time the output is held.</p>
+</section>
+
+<section id="safety">
+<h2>Safety functions</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Function</th><th>Behaviour</th></tr></thead>
+<tbody>
+<tr><td>Safe start-up</td><td>Output is 0 V at start. Serial output is off at boot.</td></tr>
+<tr><td>Over-temperature cutoff</td><td>Output goes to 0 V when the filtered temperature exceeds the limit. The fault is latched and can be cleared only on the serial port, not remotely.</td></tr>
+<tr><td>Range checks</td><td>Setpoint 20&ndash;40 &deg;C, K<sub>p</sub> up to 5, T<sub>i</sub> 1&ndash;300 s. Values outside are rejected, in every input path.</td></tr>
+<tr><td>Bad input</td><td>A value that is not a number is ignored and the last output is held.</td></tr>
+<tr><td>Anti-windup</td><td>The integral part stops growing while the output is at its limit.</td></tr>
+<tr><td>Manual to auto</td><td>Bumpless switch: the output stays continuous when control returns to automatic.</td></tr>
+</tbody></table></div>
+<div class="callout warn"><strong>Limit of software protection</strong><p>These limits are in the same software layer that could fail or be attacked. A real heater needs an independent hardware temperature limit.</p></div>
+<details><summary>Behaviour worth knowing: bumpless transfer</summary>
+<div class="body"><p>After a manual to auto switch, a large setpoint drop can keep the output at 0 V for about T<sub>i</sub> seconds (seen once: 14 s with a 10 &deg;C drop). This is a consequence of keeping the output continuous, not a defect, but a slower tracking time is a possible refinement.</p></div>
+</details>
+</section>
+
+<section id="cloud">
+<h2>Cloud service and channels</h2>
+<p>The cloud service is ThingSpeak with two private channels. The free account allows one update per channel every 15 s, so the controller uses 20 s.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Channel</th><th>Content</th><th>Written by</th><th>Read by</th></tr></thead>
+<tbody>
+<tr><td>Data</td><td>Temperature, control signal, setpoint, both sensor values, K<sub>p</sub>, T<sub>i</sub>, mode (auto, manual, fault). The status text carries the result of the last command.</td><td>Controller</td><td>Operator screen</td></tr>
+<tr><td>Commands</td><td>Setpoint, K<sub>p</sub>, T<sub>i</sub> and a command number.</td><td>Operator screen</td><td>Controller</td></tr>
+</tbody></table></div>
+<h3>Command handling</h3>
+<ul>
+<li>A command is applied only if its number is new and every value is within range.</li>
+<li>A command that is already in the channel at start-up is ignored.</li>
+<li>The result (applied or rejected) is reported in the status text of the next upload.</li>
+</ul>
+<h3>Who holds which key</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Key</th><th>Controller</th><th>Operator screen</th></tr></thead>
+<tbody>
+<tr><td>Data channel, write</td><td>yes</td><td>no</td></tr>
+<tr><td>Data channel, read</td><td>no</td><td>yes</td></tr>
+<tr><td>Command channel, write</td><td>no</td><td>yes</td></tr>
+<tr><td>Command channel, read</td><td>yes</td><td>no</td></tr>
+</tbody></table></div>
+<p>Each side holds only the keys it needs, so a leaked key gives only limited power. The keys are kept in files that are excluded from version control and never appear on this site.</p>
+</section>
+
+<section id="operator-screen">
+<h2>Operator screen</h2>
+<figure>
+<img src="img/operator-screen.png" alt="Operator screen of the controller. The top shows values with units for temperature, setpoint, control signal, mode, Kp, Ti and both sensors. Two charts with time in hours and minutes show temperature and setpoint in degrees Celsius, and the control signal in volts. A command form with setpoint, Kp and Ti fields and a Send command button is below, with the message that the command was applied. Settings and Exit buttons are in the lower right.">
+<figcaption>Operator screen, showing a setpoint step from 32 &deg;C to 27 &deg;C and the controller reaching it. The command was acknowledged by the controller.</figcaption>
+</figure>
+<p>The screen is a Python application using only the standard library. It reads the data channel, plots the values with units on every axis, and writes range-checked commands to the command channel. It shows how old the last data is, so an operator can see when the controller has stopped reporting. Exit and Settings are in the lower right corner.</p>
+<p>An end-to-end command test was run: a command written by the screen was applied by the controller and acknowledged in the next upload, after 31 s.</p>
+</section>
+
+<section id="lessons">
+<h2>Problems found and fixed</h2>
+<ul>
+<li><strong>Silent command loss.</strong> The cloud answer carries about 930 bytes of headers, so a 1 KB receive buffer cut off the last field and commands were ignored. The buffer is now 2 KB and the firmware counts poll results.</li>
+<li><strong>Hidden status text.</strong> The read interface returns the status text only when asked for it.</li>
+<li><strong>Slow first upload.</strong> The first upload after boot failed twice and blocked the loop for 10 s, although a 3 s timeout was set. This is an availability note.</li>
+<li><strong>Reserved names.</strong> Some names clash with macros in the board support code and stop compilation.</li>
+<li><strong>Damaged serial command.</strong> One of the first serial commands arrived damaged and was rejected by the parser. 60 of 60 later commands were fine. The cause is not known.</li>
+</ul>
+</section>
+</main>
+<footer class="site-footer">
+<p>Author: Rahaf Hashem &middot; Project report, 2026-12-17. Data shown is from tests on a simulated process unless stated otherwise.</p>
+<p><a href="https://youtu.be/1isFEhPkXk8">Project video</a> &middot; The use of AI in this work is documented on the <a href="ai-use.html">AI use</a> page.</p>
+</footer>
+</body>
+</html>

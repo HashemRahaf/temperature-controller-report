@@ -1,0 +1,105 @@
+title: Security
+nav: Security
+order: 5
+description: Cyber-security overview of the temperature controller: assets, risk matrix, measures, certificate test and cloud service security.
+---
+<section id="sec-intro">
+<p class="eyebrow">Discussion</p>
+<h1>Security</h1>
+<p class="lead">A connected controller does not only leak data. A wrong command can heat something. Security is therefore treated as a safety topic.</p>
+</section>
+
+<section id="assets">
+<h2>What needs protection</h2>
+<ul>
+<li><strong>Commands.</strong> Someone who can send a setpoint can change the temperature.</li>
+<li><strong>Keys and WiFi password.</strong> They give access to the data and the command channel.</li>
+<li><strong>Availability.</strong> The control loop must keep working when WiFi or the cloud is down. It does: control runs locally and only the logging is lost for that period.</li>
+<li><strong>Data.</strong> Only temperatures. They are low risk for privacy. Account data is held by the cloud provider and is a matter for the provider&rsquo;s privacy terms.</li>
+</ul>
+</section>
+
+<section id="measures">
+<h2>Measures in the system</h2>
+<div class="grid">
+<div class="card"><h3>Secrets out of the code</h3><p>Keys and WiFi values sit in one file that is excluded from version control and from every screenshot, video and web page.</p></div>
+<div class="card"><h3>Encrypted transport</h3><p>HTTPS only. The write key travels in the request body, not in the address.</p></div>
+<div class="card"><h3>Least privilege</h3><p>Two channels with separate keys. A leaked data key cannot change the controller.</p></div>
+<div class="card"><h3>Validated commands</h3><p>Range checks, a command number and an acknowledgement for every command.</p></div>
+<div class="card"><h3>Safe defaults</h3><p>0 V at start-up. A fault clears only locally, never remotely.</p></div>
+</div>
+</section>
+
+<section id="risk-matrix">
+<h2>Risk matrix</h2>
+<p>Likelihood and impact are the author&rsquo;s own assessment, on a three-step scale, with the measures above in place.</p>
+<div class="matrix" aria-hidden="true" data-noindex>
+<div class="h">High impact</div><div class="c mid"><span class="dot">4</span></div><div class="c hi"><span class="dot">1</span></div><div class="c hi"></div>
+<div class="h">Medium impact</div><div class="c lo"><span class="dot">3</span></div><div class="c mid"><span class="dot">2</span></div><div class="c hi"></div>
+<div class="h">Low impact</div><div class="c lo"></div><div class="c lo"><span class="dot">5</span></div><div class="c mid"></div>
+<div class="h"></div><div class="h">Low likelihood</div><div class="h">Medium likelihood</div><div class="h">High likelihood</div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>#</th><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Measure and remaining risk</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>A key leaks</td><td>Medium</td><td>High</td><td>Keys kept in an excluded file, regenerated if ever shown. One key was shown once during development and was regenerated. Remaining: leaked keys give access until they are replaced.</td></tr>
+<tr><td>2</td><td>Forged command with a leaked command key</td><td>Medium</td><td>Medium</td><td>Range checks limit what a command can do. A valid but unwanted setpoint is still possible. Idea not done: a maximum step size for remote setpoints.</td></tr>
+<tr><td>3</td><td>Eavesdropping or a fake server</td><td>Low</td><td>Medium</td><td>HTTPS with certificate check, tested (see below).</td></tr>
+<tr><td>4</td><td>Remote clearing of the over-temperature fault</td><td>Low</td><td>High</td><td>Not possible: the fault is cleared on the serial port only.</td></tr>
+<tr><td>5</td><td>Cloud outage or rate limit</td><td>Medium</td><td>Low</td><td>Control keeps running locally. Data for the outage period is lost, because there is no offline buffer yet.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="cert-test">
+<h2>Test: does the board check the server certificate?</h2>
+<p>A board that does not check the certificate would accept a fake server. This was tested with a separate test program that connects to the cloud server in three ways, each repeated.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Round</th><th>Trust list used</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>The board&rsquo;s default list (what the main program uses)</td><td>Connected 11 of 12. The one failure was the first attempt after boot, cause not investigated.</td></tr>
+<tr><td>B</td><td>A deliberately wrong, random root certificate</td><td>Refused 6 of 6</td></tr>
+<tr><td>C</td><td>The correct root certificate</td><td>Connected 3 of 3</td></tr>
+</tbody></table></div>
+<p><strong>Conclusion:</strong> the board checks the certificate chain. <strong>Not tested:</strong> host-name check, certificate expiry, behaviour behind an intercepting proxy.</p>
+</section>
+
+<section id="iot-top10">
+<h2>OWASP IoT Top 10 applied to this system</h2>
+<details open><summary>Ten items and their status</summary>
+<div class="body">
+<div class="table-wrap"><table>
+<thead><tr><th>Item</th><th>Status</th><th>Basis</th></tr></thead>
+<tbody>
+<tr><td>I1 Weak or hardcoded credentials</td><td>Gap</td><td>Keys are compiled into the firmware. The file is excluded from version control. Flash read-out protection not checked.</td></tr>
+<tr><td>I2 Insecure network services</td><td>OK by design</td><td>The firmware only makes outgoing secure connections and offers no server. Not scanned.</td></tr>
+<tr><td>I3 Insecure ecosystem interfaces</td><td>Partly</td><td>Separate keys, command number, range checks. A leaked command key can still send valid setpoints.</td></tr>
+<tr><td>I4 No secure update mechanism</td><td>Gap by design</td><td>Updates only by USB cable, which needs physical access.</td></tr>
+<tr><td>I5 Outdated components</td><td>Not checked</td><td>Versions of the board package and libraries not reviewed.</td></tr>
+<tr><td>I6 Privacy</td><td>Low risk</td><td>Only temperature data.</td></tr>
+<tr><td>I7 Insecure data transfer and storage</td><td>Transfer tested, storage a gap</td><td>The operator screen stores its settings in a plain text file on the PC, excluded from version control.</td></tr>
+<tr><td>I8 No device management</td><td>Gap</td><td>One device, no per-device identity.</td></tr>
+<tr><td>I9 Insecure defaults</td><td>OK</td><td>0 V output at start-up, serial output off, an old command is not re-applied after reboot.</td></tr>
+<tr><td>I10 Insufficient physical hardening</td><td>Gap</td><td>USB port open. The fault can be cleared by anyone with the cable.</td></tr>
+</tbody></table></div>
+</div></details>
+</section>
+
+<section id="cloud-security">
+<h2>How the cloud service handles security</h2>
+<p>From the provider&rsquo;s own documentation:</p>
+<ul>
+<li>HTTPS is offered. Plain HTTP is supported but strongly discouraged. For MQTT, port 8883 is encrypted and 1883 is not.</li>
+<li>Channels are private by default and need a read key. A channel can be made public or shared with named users.</li>
+<li>A write key lets a device update a channel and can be regenerated. Several read keys are allowed. A user key is at account level.</li>
+</ul>
+<p><strong>Not stated</strong> in the pages that were read: which TLS versions are used, whether an old key stops working at once, where a key may be sent, data retention, and compliance certifications. These are not claimed here. The provider&rsquo;s trust and privacy pages were not read.</p>
+</section>
+
+<section id="sec-limits">
+<h2>Scope and next steps</h2>
+<ul>
+<li>Standards such as IEC 62443 (industrial control security) and ISO/IEC 27001 are the reference for a production system. This work does not claim compliance with them.</li>
+<li>Data protection questions about account data should be checked with a qualified compliance contact if the system is ever used outside this project.</li>
+<li>Not done: network scan of the board, host-name check test, maximum step size for remote setpoints, review of the provider&rsquo;s privacy terms.</li>
+</ul>
+</section>

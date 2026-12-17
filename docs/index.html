@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview &ndash; Standalone Temperature Controller</title>
+<meta name="description" content="A standalone temperature controller with cloud logging and remote setpoint control, built and tested for a fictional customer.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="inner">
+<a class="brand" href="index.html">Standalone Temperature Controller</a>
+<nav aria-label="Main"><ul>
+<li><a href="index.html" aria-current="page">Overview</a></li>
+<li><a href="hardware.html">Hardware</a></li>
+<li><a href="control.html">Control</a></li>
+<li><a href="software.html">Software</a></li>
+<li><a href="security.html">Security</a></li>
+<li><a href="discussion.html">Discussion</a></li>
+<li><a href="assistant.html">Ask the report</a></li>
+<li><a href="ai-use.html">AI use</a></li>
+</ul></nav>
+</div></header>
+<main id="main">
+<section id="intro">
+<p class="eyebrow">Project report</p>
+<h1>A standalone temperature controller with remote monitoring</h1>
+<p class="lead">A small embedded controller that holds an air temperature, logs it to the cloud, accepts a new setpoint from a remote screen, and switches to a safe state when something is wrong.</p>
+</section>
+
+<section id="customer">
+<h2>The customer and the need</h2>
+<p>The customer is fictional: a small workshop that dries and cures parts in a stream of warm air. The workshop needs one compact unit that does four things.</p>
+<div class="grid">
+<div class="card"><h3>Hold</h3><p>Keep the air at a chosen temperature without constant attention.</p></div>
+<div class="card"><h3>Log</h3><p>Store temperature data in the cloud, so quality can be checked afterwards.</p></div>
+<div class="card"><h3>Command</h3><p>Let a supervisor change the setpoint from another room.</p></div>
+<div class="card"><h3>Fail safe</h3><p>Switch the heating off if a value is out of range or a sensor fails.</p></div>
+</div>
+</section>
+
+<section id="sketch">
+<h2>The system in three steps</h2>
+<p>Start with the simple picture, then add detail one step at a time.</p>
+<div class="layers" role="group" aria-label="Level of detail">
+<button type="button" data-level="1" aria-pressed="true">1 &middot; The idea</button>
+<button type="button" data-level="2" aria-pressed="false">2 &middot; The parts</button>
+<button type="button" data-level="3" aria-pressed="false">3 &middot; The details</button>
+</div>
+<div class="sketch" id="sketch-box" data-level="1">
+<svg viewBox="0 140 1000 160" role="img" aria-labelledby="sk-t sk-d">
+<title id="sk-t">System sketch</title>
+<desc id="sk-d">An operator screen and a cloud service exchange data and commands. The cloud service exchanges data and commands with the controller. The controller drives an air heater, which is simulated in this work.</desc>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f7d68"/></marker></defs>
+
+<g class="lv2">
+<rect class="box minor" x="470" y="25" width="140" height="62" rx="8"/>
+<text x="540" y="52">Setpoint dial</text><text class="sm" x="540" y="73">sets the target</text>
+<rect class="box minor" x="640" y="25" width="170" height="62" rx="8"/>
+<text x="725" y="52">Two sensors</text><text class="sm" x="725" y="73">measure the air</text>
+<path class="arrow" d="M540 87 L565 168"/>
+<path class="arrow" d="M725 87 L650 168"/>
+<rect class="box minor" x="545" y="335" width="130" height="58" rx="8"/>
+<text x="610" y="361">Status lamps</text><text class="sm" x="610" y="381">ok / fault</text>
+<path class="arrow" d="M610 275 L610 333"/>
+</g>
+
+<rect class="box" x="20" y="170" width="170" height="105" rx="10"/>
+<text x="105" y="212">Operator screen</text><text class="sm" x="105" y="238">shows and commands</text>
+<text class="sm lv3" x="105" y="260">PC application</text>
+
+<rect class="box" x="270" y="170" width="170" height="105" rx="10"/>
+<text x="355" y="212">Cloud service</text><text class="sm" x="355" y="238">stores the data</text>
+<text class="sm lv3" x="355" y="260">2 private channels</text>
+
+<rect class="box main" x="520" y="170" width="170" height="105" rx="10"/>
+<text class="w" x="605" y="212">Controller</text><text class="sm w" x="605" y="238" style="fill:#cfe6dd">keeps the temperature</text>
+<text class="sm w lv3" x="605" y="260" style="fill:#cfe6dd">100 ms control loop</text>
+
+<rect class="box dash" x="790" y="170" width="190" height="105" rx="10"/>
+<text x="885" y="212">Air heater</text><text class="sm" x="885" y="238">simulated in this work</text>
+<text class="sm lv3" x="885" y="260">real unit: not tested</text>
+
+<path class="arrow both" d="M192 222 L268 222" style="marker-start:url(#ah);marker-end:url(#ah)"/>
+<path class="arrow both" d="M442 222 L518 222" style="marker-start:url(#ah);marker-end:url(#ah)"/>
+<path class="arrow" d="M692 222 L788 222"/>
+
+<g class="lv2">
+<text class="lbl" x="230" y="205">settings</text><text class="lbl" x="230" y="256">data</text>
+<text class="lbl" x="480" y="205">commands</text><text class="lbl" x="480" y="256">every 20 s</text>
+<text class="lbl" x="740" y="205">heating</text><text class="lbl" x="740" y="256">0&ndash;5 V</text>
+</g>
+
+<g class="lv3">
+<text class="sm" x="400" y="62">potentiometer</text>
+<text class="sm" x="888" y="55">10 k&Omega; thermistor</text><text class="sm" x="888" y="75">+ DHT11 module</text>
+<text class="sm" x="610" y="408">green: at setpoint &middot; red: output, blinks on fault</text>
+<text class="sm" x="105" y="305">values, two charts,</text><text class="sm" x="105" y="325">command form</text>
+<text class="sm" x="355" y="305">data channel (read)</text><text class="sm" x="355" y="325">command channel (write)</text>
+<text class="sm" x="885" y="305">model: first-order + delay,</text><text class="sm" x="885" y="325">inside the controller code</text>
+</g>
+</svg>
+</div>
+<p class="sketch-note" id="sketch-caption" aria-live="polite">Step 1: the idea. A controller keeps the temperature of a heater, the cloud stores the data, and an operator screen shows it and sends commands.</p>
+<details>
+<summary>The same sketch in words</summary>
+<div class="body">
+<p><strong>Step 1.</strong> The controller measures the temperature and sets the heating power to keep it at the target. It sends its data to a cloud service. An operator screen reads that data and can send a new target back through the cloud. The air heater is simulated in this work.</p>
+<p><strong>Step 2.</strong> The target comes from a dial on the controller or from the operator screen. Two temperature sensors measure the air. The heating power leaves as a 0 to 5 V signal. Two lamps show the state. Data is uploaded every 20 seconds and commands are checked every 20 seconds.</p>
+<p><strong>Step 3.</strong> The dial is a potentiometer. The sensors are a 10 kilo-ohm thermistor and a DHT11 module. The green lamp shows that the temperature is at the target, the red lamp shows the output level and blinks on a fault. The cloud service has a data channel and a command channel. The operator screen is a PC application with values, two charts and a command form. See the <a href="hardware.html#wiring">wiring diagram</a> for the full circuit.</p>
+</div>
+</details>
+</section>
+
+<section id="headline">
+<h2>Headline results</h2>
+<p>Measured with the controller code running against the simulated air heater (a temperature step from 21.5 &deg;C to 28 &deg;C).</p>
+<div class="grid">
+<div class="stat"><b>0 &deg;C</b><span>steady-state error</span></div>
+<div class="stat"><b>6.3 %</b><span>overshoot</span></div>
+<div class="stat"><b>28.5 s</b><span>settling time (2 % band)</span></div>
+<div class="stat"><b>0 V</b><span>output at start-up and on a fault</span></div>
+</div>
+<p>Open <a href="control.html#explore">the interactive simulator</a> to reproduce these numbers and change the tuning yourself.</p>
+</section>
+
+<section id="status">
+<h2>What has and has not been verified</h2>
+<div class="callout ok"><strong>Tested on real hardware</strong>
+<p>Sensors, the filtered 0&ndash;5 V output stage, WiFi upload, remote command round trip, standalone operation from a power bank, and the certificate check of the cloud connection.</p></div>
+<div class="callout warn"><strong>Not verified</strong>
+<p>The controller has not been connected to a real air heater, because no unit was available. The process model values come from reference material and are not confirmed on a real unit. Before real use, an independent hardware temperature limit is required.</p></div>
+</section>
+
+<section id="explore">
+<h2>Where to go next</h2>
+<div class="grid">
+<a class="card" href="hardware.html"><h3>Hardware</h3><p>Circuit, output stage and sensors.</p><span class="more">Read more &rarr;</span></a>
+<a class="card" href="control.html"><h3>Control</h3><p>Controller, library, results and a live simulator.</p><span class="more">Read more &rarr;</span></a>
+<a class="card" href="software.html"><h3>Software</h3><p>Program structure, safety, cloud and operator screen.</p><span class="more">Read more &rarr;</span></a>
+<a class="card" href="security.html"><h3>Security</h3><p>Risks, measures and a certificate test.</p><span class="more">Read more &rarr;</span></a>
+<a class="card" href="discussion.html"><h3>Discussion</h3><p>Limits, improvements, summary, references.</p><span class="more">Read more &rarr;</span></a>
+<a class="card" href="assistant.html"><h3>Ask the report</h3><p>Search assistant that answers from this site and cites its sources.</p><span class="more">Try it &rarr;</span></a>
+<a class="card" href="ai-use.html"><h3>AI use</h3><p>What AI produced, what was done by hand, how it was checked.</p><span class="more">Read more &rarr;</span></a>
+</div>
+</section>
+</main>
+<footer class="site-footer">
+<p>Author: Rahaf Hashem &middot; Project report, 2026-12-17. Data shown is from tests on a simulated process unless stated otherwise.</p>
+<p><a href="https://youtu.be/1isFEhPkXk8">Project video</a> &middot; The use of AI in this work is documented on the <a href="ai-use.html">AI use</a> page.</p>
+</footer>
+<script src="js/site.js" defer></script>
+</body>
+</html>

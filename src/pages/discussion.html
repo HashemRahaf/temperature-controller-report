@@ -1,0 +1,61 @@
+title: Discussion
+nav: Discussion
+order: 6
+description: Discussion of the results, limits, improvements, summary and references for the temperature controller.
+---
+<section id="disc-intro">
+<p class="eyebrow">Discussion and conclusion</p>
+<h1>Discussion</h1>
+</section>
+
+<section id="results-discussion">
+<h2>Are the results good enough?</h2>
+<ul>
+<li><strong>Control quality.</strong> The temperature reaches the target exactly. A 6.3 % overshoot and 28.5 s settling time are acceptable for a slow drying process. If overshoot is not acceptable, a larger T<sub>i</sub> or smaller K<sub>p</sub> reduces it, at the price of slower settling (try it in the <a href="control.html#explore">simulator</a>).</li>
+<li><strong>Filter delay.</strong> Filtering the measurement smooths noise but adds delay inside the loop. The filter time constant must stay small compared to the process time constant of 22 s.</li>
+<li><strong>Cloud link.</strong> A 20 s update interval is fine for logging and for a supervisor who changes a setpoint now and then. It is not suited to fast control, which is why the control loop runs locally.</li>
+<li><strong>Blocking upload.</strong> An upload blocks the loop for 1.6 s typically and 4.5 s at worst. On a slow thermal process this is harmless. On a faster process the upload would need to be non-blocking.</li>
+</ul>
+</section>
+
+<section id="limits">
+<h2>Limits</h2>
+<div class="callout warn"><strong>Not tested on a real air heater</strong>
+<p>All control results are from the simulator. The model values are from reference material. Gain, delay, the output scaling and the heater&rsquo;s own protection must be checked on a real unit before it runs unattended.</p></div>
+<ul>
+<li>After a power loss the setpoint restarts from the dial, because a command from the operator is not stored in flash memory.</li>
+<li>No offline buffer: data is lost while WiFi or the cloud is down.</li>
+<li>The thermistor values (10 k&Omega;, beta 3950) are assumed and not calibrated.</li>
+<li>The 470 k&Omega; pull-down, push buttons, series resistor and kill switch were planned but are not built.</li>
+</ul>
+</section>
+
+<section id="improvements">
+<h2>Improvements</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Improvement</th><th>Benefit</th></tr></thead>
+<tbody>
+<tr><td>Test on the real air heater and fit the model to a measured step response</td><td>Confirms or corrects model and tuning</td></tr>
+<tr><td>Independent hardware over-temperature limit and kill switch</td><td>Safety that does not depend on the software</td></tr>
+<tr><td>Store the setpoint in flash memory</td><td>Same setpoint after a power loss</td></tr>
+<tr><td>Buffer data while offline and upload it later</td><td>No gaps in the log</td></tr>
+<tr><td>Maximum step size for remote setpoints</td><td>Limits the effect of a forged command</td></tr>
+<tr><td>Compare tuning rules (for example Ziegler-Nichols) with the same measures</td><td>Shows whether another rule gives less overshoot</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="summary">
+<h2>Summary</h2>
+<p>A standalone PI temperature controller was built with its own library, a filtered 0&ndash;5 V output, cloud logging, a remote operator screen and a safety concept. In simulation it reaches the target with 6.3 % overshoot and 28.5 s settling. The hardware, the cloud link and the command round trip were tested on a real board. The connection to a real air heater remains to be done. The security work found one gap that matters most for a real installation: the software limits need a hardware limit behind them.</p>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ol>
+<li>Skogestad, S. (2003). Simple analytic rules for model reduction and PID controller tuning. <em>Journal of Process Control</em>, 13(4), 291&ndash;309.</li>
+<li>OWASP. <em>Internet of Things Top 10</em> (2018 edition).</li>
+<li>MathWorks. ThingSpeak documentation (channels, API keys, security notes).</li>
+<li>Arduino. Documentation for the UNO R4 WiFi board and its libraries.</li>
+<li>IEC 62443 series, <em>Industrial communication networks &ndash; IT security for networks and systems</em>.</li>
+</ol>
+</section>

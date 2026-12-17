@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware &ndash; Standalone Temperature Controller</title>
+<meta name="description" content="Circuit, filtered 0-5 V output stage and temperature sensors of the standalone controller.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="inner">
+<a class="brand" href="index.html">Standalone Temperature Controller</a>
+<nav aria-label="Main"><ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="hardware.html" aria-current="page">Hardware</a></li>
+<li><a href="control.html">Control</a></li>
+<li><a href="software.html">Software</a></li>
+<li><a href="security.html">Security</a></li>
+<li><a href="discussion.html">Discussion</a></li>
+<li><a href="assistant.html">Ask the report</a></li>
+<li><a href="ai-use.html">AI use</a></li>
+</ul></nav>
+</div></header>
+<main id="main">
+<section id="hw-intro">
+<p class="eyebrow">Methods</p>
+<h1>Hardware</h1>
+<p class="lead">One microcontroller board, a dial, two temperature sensors, two lamps and a small filter that turns a pulse signal into a smooth 0&ndash;5 V control signal.</p>
+</section>
+
+<section id="parts">
+<h2>Parts</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Function</th><th>Part</th><th>Pin</th></tr></thead>
+<tbody>
+<tr><td>Controller</td><td>Arduino UNO R4 WiFi (14-bit ADC, 12-bit PWM as configured)</td><td>&ndash;</td></tr>
+<tr><td>Setpoint dial</td><td>Potentiometer</td><td>A2</td></tr>
+<tr><td>Thermistor sensor</td><td>KY-013 module, 10 k&Omega; NTC</td><td>A3</td></tr>
+<tr><td>Second sensor</td><td>DHT11 module</td><td>D2</td></tr>
+<tr><td>Lamp: at setpoint</td><td>Green LED with 220 &Omega; resistor</td><td>D4</td></tr>
+<tr><td>Lamp: output level and fault</td><td>Red LED with 220 &Omega; resistor</td><td>D5</td></tr>
+<tr><td>Control signal out</td><td>PWM through a 10 k&Omega; and 10 &micro;F filter</td><td>D9</td></tr>
+<tr><td>Read-back of the control signal</td><td>Wire from the filter node</td><td>A1</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="wiring">
+<h2>Wiring diagram</h2>
+<figure>
+<img src="img/wiring-diagram.png" alt="Circuit diagram. The potentiometer wiper goes to A2 and the thermistor module signal to A3. The DHT11 module is on D2. Green and red LEDs with 220 ohm resistors are on D4 and D5. Pin D9 goes through a 10 kilo-ohm resistor to a filter node with a 10 microfarad capacitor to ground. The node goes to A1 and, by a dashed line, to the air heater, which is not connected.">
+<figcaption>Circuit of the controller. The dashed line to the air heater is not connected in this work. All grounds are common and 5 V comes from the board.</figcaption>
+</figure>
+<p>The analog inputs are on the analog side of the board and the outputs on the digital side. Pins D0 and D1 (serial) are not used, and A0 is kept free for a possible DAC output.</p>
+</section>
+
+<section id="output-stage">
+<h2>Control output: from pulses to 0&ndash;5 V</h2>
+<p>The board has no analog output that fits the air heater input, so the controller sends a pulse-width-modulated signal on D9. A resistor (10 k&Omega;) and a capacitor (10 &micro;F) smooth it into a steady voltage. The filter time constant is 10 k&Omega; &times; 10 &micro;F = 0.1 s, a corner frequency of about 1.6 Hz. That is fast compared to the slow heating process.</p>
+<p>The filter node was measured with a multimeter at five duty cycles:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>PWM duty</th><th>0 %</th><th>25 %</th><th>50 %</th><th>75 %</th><th>100 %</th></tr></thead>
+<tbody>
+<tr><td>Ideal, duty &times; 5 V</td><td>0.00 V</td><td>1.25 V</td><td>2.50 V</td><td>3.75 V</td><td>5.00 V</td></tr>
+<tr><td>Measured node voltage</td><td>0.00 V</td><td>1.24 V</td><td>2.48 V</td><td>3.73 V</td><td>4.99 V</td></tr>
+</tbody></table></div>
+<p>The measured values follow the ideal line within about 1 %. This was measured with no extra load on the node and no pull-down resistor installed.</p>
+<div class="callout"><strong>Design note: load on the filter node</strong>
+<p>A pull-down resistor on the node makes it discharge to 0 V while the board resets. With the 10 k&Omega; series resistor, a 100 k&Omega; pull-down would limit full scale to about 4.5 V. A 470 k&Omega; pull-down gives about 4.9 V. The 470 k&Omega; value was chosen but is listed as planned, not as built and measured. The software also writes 0 V at start-up.</p></div>
+</section>
+
+<section id="sensors">
+<h2>Temperature sensors and the low-pass filter</h2>
+<p>Two different sensors measure the same air, so each can check the other. Each reading passes through a first-order low-pass filter written for this project. The filter smooths noise at the cost of a small delay.</p>
+<figure>
+<img src="img/sensor-plot.png" alt="Two plots of temperature in degrees Celsius against time in seconds. The DHT11 stays close to 22.3 degrees. For the thermistor, the raw signal jumps from 23 to 32 degrees when the sensor is warmed by hand at 32 seconds, and the filtered signal follows a few seconds behind and more smoothly.">
+<figcaption>Raw and filtered signals. The thermistor was warmed by hand at about 32 s: the filtered signal follows smoothly but a few seconds later.</figcaption>
+</figure>
+<ul>
+<li>At rest the two sensors agree within about 1 &deg;C, which is inside the tolerance of the DHT11.</li>
+<li>The filter is exact for the sampling time: &alpha; = 1 &minus; exp(&minus;T<sub>s</sub>/T<sub>f</sub>), with T<sub>s</sub> = 0.1 s.</li>
+<li>A larger filter time constant gives a calmer signal but a slower reaction. The controller uses a filtered measurement, so the filter is part of the loop.</li>
+</ul>
+<details><summary>Wiring problem found during testing</summary>
+<div class="body"><p>The thermistor first read 0.157 V, which is far too low. After rewiring it read 2.525&ndash;2.527 V, about 24.5 &deg;C with the assumed values (10 k&Omega; NTC, beta 3950), and the DHT11 read 24.4&ndash;24.5 &deg;C. The exact cause of the first reading was not identified. The thermistor values are assumed, not calibrated.</p></div>
+</details>
+</section>
+
+<section id="power">
+<h2>Power and safe wiring rules</h2>
+<ul>
+<li>For stand-alone operation the board runs from a protected, regulated USB power bank. This was preferred over a home-made battery pack with a boost converter.</li>
+<li>Never feed 5 V from a second source while the USB cable is connected.</li>
+<li>Before a real heater is connected: check the heater interface documentation, connect the grounds, and confirm with a multimeter that the filter node never exceeds 5.0 V.</li>
+<li>A 1 k&Omega; series resistor in the heater temperature input line, a kill switch in the control line and a hardware over-temperature limit are required for real use. They are not built.</li>
+</ul>
+</section>
+</main>
+<footer class="site-footer">
+<p>Author: Rahaf Hashem &middot; Project report, 2026-12-17. Data shown is from tests on a simulated process unless stated otherwise.</p>
+<p><a href="https://youtu.be/1isFEhPkXk8">Project video</a> &middot; The use of AI in this work is documented on the <a href="ai-use.html">AI use</a> page.</p>
+</footer>
+</body>
+</html>
