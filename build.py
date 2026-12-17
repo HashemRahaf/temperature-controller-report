@@ -24,8 +24,8 @@ SRC = ROOT / "src"
 OUT = ROOT / "docs"
 
 SITE = {
-    "name": "Standalone Temperature Controller",
-    "tagline": "Embedded PI control with remote monitoring and command",
+    "name": "Embedded PI Temperature Controller",
+    "tagline": "Design, implementation and testing of a standalone controller with cloud monitoring",
     "author": "Rahaf Hashem",            # set your name here; shown in the footer when not empty
     "date": "2026-12-17",
     "video_url": "https://youtu.be/1isFEhPkXk8",         # link to the unlisted video; shown as a link in the footer when not empty

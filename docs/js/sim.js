@@ -51,7 +51,7 @@
   }
 
   /* ---- drawing ---- */
-  const COLORS = { y: "#1f4d42", r: "#c9772b", u: "#2f7d68", grid: "#dbe4e0", text: "#3d4f49" };
+  const COLORS = { y: "#8f2458", r: "#2f6f9f", u: "#d6457f", grid: "#ecdbe3", text: "#5a4652" };
 
   function axes(ctx, box, xMax, yMin, yMax, yStep, xLabel, yLabel) {
     ctx.strokeStyle = COLORS.grid; ctx.fillStyle = COLORS.text; ctx.lineWidth = 1;
