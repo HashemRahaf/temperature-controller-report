@@ -41,7 +41,7 @@ window.CORPUS = {
    "pageTitle": "Overview",
    "url": "index.html#headline",
    "title": "Headline results",
-   "text": "Measured with the controller code running against the simulated air heater (a temperature step from 21.5 °C to 28 °C). 0 °Csteady-state error 6.3 %overshoot 28.5 ssettling time (2 % band) 0 Voutput at start-up and on a fault. Open the interactive simulator to reproduce these numbers and change the tuning yourself."
+   "text": "From the controller code running against the simulated air heater, for a step from 21.5 °C to 28 °C: 0 °Csteady-state error 6.3 %overshoot 28.5 ssettling time (2 % band) 0 Voutput at start-up and on a fault. Open the interactive simulator to reproduce these numbers and change the tuning yourself."
   },
   {
    "id": "index-status",
@@ -184,8 +184,8 @@ window.CORPUS = {
    "page": "control",
    "pageTitle": "Control",
    "url": "control.html#verification",
-   "title": "What the results show and do not show",
-   "text": "Shows. The library behaves as designed in closed loop: the steady state is exact and the anti-windup works. The numbers come from the board running the example program, and the interactive simulator below reproduces them. Does not show. That the model values or the tuning are right for a real air heater. That needs a test on the real unit."
+   "title": "What the results tell us",
+   "text": "They show that the library does what it was designed to do in a closed loop: the steady state is exact and the anti-windup works. The numbers come from the board running the example program, and the simulator further down reproduces them. They say nothing yet about a real heater, which is covered under limits."
   },
   {
    "id": "control-explore",
@@ -193,7 +193,7 @@ window.CORPUS = {
    "pageTitle": "Control",
    "url": "control.html#explore",
    "title": "Try it: interactive simulator",
-   "text": "This simulator runs the same equations as the library, in the browser. Change the tuning and compare with the reported results. With the reference tuning it should show 6.3 % overshoot and 28.5 s settling. Test."
+   "text": "This simulator runs the same equations as the library, in the browser. Change the tuning and see how the response reacts. Test."
   },
   {
    "id": "software-sw-intro",
@@ -249,7 +249,7 @@ window.CORPUS = {
    "pageTitle": "Software",
    "url": "software.html#cloud",
    "title": "Cloud service and channels",
-   "text": "Who holds which key. Key ; Controller ; Operator screen ; Data channel, write ; yes ; no ; Data channel, read ; no ; yes ; Command channel, write ; no ; yes ; Command channel, read ; yes ; no ; Each side holds only the keys it needs, so a leaked key gives only limited power. The keys are kept in files that are excluded from version control and never appear on this site."
+   "text": "Who holds which key. Key ; Controller ; Operator screen ; Data channel, write ; yes ; no ; Data channel, read ; no ; yes ; Command channel, write ; no ; yes ; Command channel, read ; yes ; no ; Each side holds only the keys it needs. The security page explains why."
   },
   {
    "id": "software-operator-screen",
@@ -305,7 +305,7 @@ window.CORPUS = {
    "pageTitle": "Security",
    "url": "security.html#risk-matrix",
    "title": "Risk matrix",
-   "text": "Likelihood and impact are the author’s own assessment, on a three-step scale, with the measures above in place. High impact41 Medium impact32 Low impact5 Low likelihoodMedium likelihoodHigh likelihood. # ; Risk ; Likelihood ; Impact ; Measure and remaining risk ; 1 ; A key leaks ; Medium ; High ; Keys kept in an excluded file, regenerated if ever shown. One key was shown once during development and was regenerated. Remaining: leaked keys give access until they are replaced. ; 2 ; Forged command with a leaked command key ; Medium ; Medium ; Range checks limit what a command can do. A valid but unwanted setpoint is still possible. Idea not done: a maximum step size for remote setpoints. ;"
+   "text": "Likelihood and impact are the author’s own assessment, on a three-step scale, with the measures above in place. High impact41 Medium impact32 Low impact5 Low likelihoodMedium likelihoodHigh likelihood. # ; Risk ; Likelihood ; Impact ; Measure and remaining risk ; 1 ; A key leaks ; Medium ; High ; Keys are regenerated if they are ever shown, which happened once during development. Until replaced, a leaked key gives access. ; 2 ; Forged command with a leaked command key ; Medium ; Medium ; Range checks limit what a command can do. A valid but unwanted setpoint is still possible. Idea not done: a maximum step size for remote setpoints. ;"
   },
   {
    "id": "security-risk-matrix-2",
@@ -329,7 +329,7 @@ window.CORPUS = {
    "pageTitle": "Security",
    "url": "security.html#iot-top10",
    "title": "OWASP IoT Top 10 applied to this system",
-   "text": "Ten items and their status. Item ; Status ; Basis ; I1 Weak or hardcoded credentials ; Gap ; Keys are compiled into the firmware. The file is excluded from version control. Flash read-out protection not checked. ; I2 Insecure network services ; OK by design ; The firmware only makes outgoing secure connections and offers no server. Not scanned. ; I3 Insecure ecosystem interfaces ; Partly ; Separate keys, command number, range checks. A leaked command key can still send valid setpoints. ; I4 No secure update mechanism ; Gap by design ; Updates only by USB cable, which needs physical access. ; I5 Outdated components ; Not checked ; Versions of the board package and libraries not reviewed. ;"
+   "text": "Ten items and their status. Item ; Status ; Basis ; I1 Weak or hardcoded credentials ; Gap ; Keys are compiled into the firmware. Flash read-out protection was not checked. ; I2 Insecure network services ; OK by design ; The firmware only makes outgoing secure connections and offers no server. Not scanned. ; I3 Insecure ecosystem interfaces ; Partly ; Separate keys, command number, range checks. A leaked command key can still send valid setpoints. ; I4 No secure update mechanism ; Gap by design ; Updates only by USB cable, which needs physical access. ; I5 Outdated components ; Not checked ; Versions of the board package and libraries not reviewed. ; I6 Privacy ; Low risk ; Only temperature data. ;"
   },
   {
    "id": "security-iot-top10-2",
@@ -337,7 +337,7 @@ window.CORPUS = {
    "pageTitle": "Security",
    "url": "security.html#iot-top10",
    "title": "OWASP IoT Top 10 applied to this system",
-   "text": "I6 Privacy ; Low risk ; Only temperature data. ; I7 Insecure data transfer and storage ; Transfer tested, storage a gap ; The operator screen stores its settings in a plain text file on the PC, excluded from version control. ; I8 No device management ; Gap ; One device, no per-device identity. ; I9 Insecure defaults ; OK ; 0 V output at start-up, serial output off, an old command is not re-applied after reboot. ; I10 Insufficient physical hardening ; Gap ; USB port open. The fault can be cleared by anyone with the cable. ;"
+   "text": "I7 Insecure data transfer and storage ; Transfer tested, storage a gap ; The operator screen stores its settings in a plain text file on the PC, excluded from version control. ; I8 No device management ; Gap ; One device, no per-device identity. ; I9 Insecure defaults ; OK ; 0 V output at start-up, serial output off, an old command is not re-applied after reboot. ; I10 Insufficient physical hardening ; Gap ; USB port open. The fault can be cleared by anyone with the cable. ;"
   },
   {
    "id": "security-cloud-security",
@@ -385,7 +385,7 @@ window.CORPUS = {
    "pageTitle": "Discussion",
    "url": "discussion.html#limits",
    "title": "Limits",
-   "text": "Not tested on a real air heater. All control results are from the simulator. The model values are from reference material. Gain, delay, the output scaling and the heater’s own protection must be checked on a real unit before it runs unattended. After a power loss the setpoint restarts from the dial, because a command from the operator is not stored in flash memory. No offline buffer: data is lost while WiFi or the cloud is down. The thermistor values (10 kΩ, beta 3950) are assumed and not calibrated. The 470 kΩ pull-down, push buttons, series resistor and kill switch were planned but are not built."
+   "text": "Not tested on a real air heater. All control results are from the simulator. The model values are from reference material. Gain, delay, the output scaling and the heater’s own protection must be checked on a real unit before it runs unattended. After a power loss the setpoint restarts from the dial, because a remote command is not stored in flash memory. No offline buffer: data is lost while WiFi or the cloud is down. The thermistor values (10 kΩ, beta 3950) are assumed and not calibrated. The 470 kΩ pull-down, push buttons, series resistor and kill switch were planned but are not built."
   },
   {
    "id": "discussion-improvements",
@@ -401,7 +401,7 @@ window.CORPUS = {
    "pageTitle": "Discussion",
    "url": "discussion.html#summary",
    "title": "Summary",
-   "text": "A standalone PI temperature controller was built with its own library, a filtered 0–5 V output, cloud logging, a remote operator screen and a safety concept. In simulation it reaches the target with 6.3 % overshoot and 28.5 s settling. The hardware, the cloud link and the command round trip were tested on a real board. The connection to a real air heater remains to be done. The security work found one gap that matters most for a real installation: the software limits need a hardware limit behind them."
+   "text": "A standalone PI temperature controller was built with its own library, a filtered 0–5 V output, cloud logging, a remote operator screen and a safety concept. In simulation it reaches the target with 6.3 % overshoot and 28.5 s settling. The hardware, the cloud link and the command round trip were tested on a real board. The step to a real air heater is still open. For a real installation, the biggest lesson from the security work is that the software limits need a hardware limit behind them."
   },
   {
    "id": "discussion-references",
@@ -417,7 +417,7 @@ window.CORPUS = {
    "pageTitle": "AI use",
    "url": "ai-use.html#ai-intro",
    "title": "AI use",
-   "text": "Declaration. Use of AI. AI was used throughout this project, including for this website. This page states what it produced, what was done by hand and how the output was checked, following the university guidelines on AI in academic work. USN guidelines for use of AI in exams and student assignments."
+   "text": "Declaration. Use of AI. AI was used throughout this project, including for this website. This page says where, what was done by hand, and how the output was checked. USN guidelines for use of AI in exams and student assignments."
   },
   {
    "id": "ai-use-ai-declaration",
@@ -465,7 +465,7 @@ window.CORPUS = {
    "pageTitle": "AI use",
    "url": "ai-use.html#ai-checked",
    "title": "How the AI output was checked",
-   "text": "All programs were compiled and run on the real board. Sensor values were compared with each other and with theory. The steady-state control signal of 1.857 V for a target of 28 °C matches the hand calculation. The library was tested in closed loop on the simulator for steady state and wind-up. The interactive simulator on this site was compared with the reported numbers: overshoot, IAE and final values are the same, and times agree within 0.1 s. The website is built by a script that fails when a page contains a lab or course name, or something that looks like a key. Not verified: the model values against a real air heater."
+   "text": "All programs were compiled and run on the real board. Sensor values were compared with each other and with theory. The steady-state control signal of 1.857 V for a target of 28 °C matches the hand calculation. The library was tested in closed loop on the simulator for steady state and wind-up. The interactive simulator on this site was compared with the reported numbers: overshoot, IAE and final values are the same, and times agree within 0.1 s. The website is built by a script that fails when a page contains a lab or course name, or something that looks like a key."
   },
   {
    "id": "ai-use-ai-errors",

@@ -23,7 +23,7 @@ description: Discussion of the results, limits, improvements, summary and refere
 <div class="callout warn"><strong>Not tested on a real air heater</strong>
 <p>All control results are from the simulator. The model values are from reference material. Gain, delay, the output scaling and the heater&rsquo;s own protection must be checked on a real unit before it runs unattended.</p></div>
 <ul>
-<li>After a power loss the setpoint restarts from the dial, because a command from the operator is not stored in flash memory.</li>
+<li>After a power loss the setpoint restarts from the dial, because a remote command is not stored in flash memory.</li>
 <li>No offline buffer: data is lost while WiFi or the cloud is down.</li>
 <li>The thermistor values (10 k&Omega;, beta 3950) are assumed and not calibrated.</li>
 <li>The 470 k&Omega; pull-down, push buttons, series resistor and kill switch were planned but are not built.</li>
@@ -46,7 +46,7 @@ description: Discussion of the results, limits, improvements, summary and refere
 
 <section id="summary">
 <h2>Summary</h2>
-<p>A standalone PI temperature controller was built with its own library, a filtered 0&ndash;5 V output, cloud logging, a remote operator screen and a safety concept. In simulation it reaches the target with 6.3 % overshoot and 28.5 s settling. The hardware, the cloud link and the command round trip were tested on a real board. The connection to a real air heater remains to be done. The security work found one gap that matters most for a real installation: the software limits need a hardware limit behind them.</p>
+<p>A standalone PI temperature controller was built with its own library, a filtered 0&ndash;5 V output, cloud logging, a remote operator screen and a safety concept. In simulation it reaches the target with 6.3 % overshoot and 28.5 s settling. The hardware, the cloud link and the command round trip were tested on a real board. The step to a real air heater is still open. For a real installation, the biggest lesson from the security work is that the software limits need a hardware limit behind them.</p>
 </section>
 
 <section id="references">

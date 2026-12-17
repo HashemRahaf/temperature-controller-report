@@ -79,14 +79,13 @@ script: sim.js
 </section>
 
 <section id="verification">
-<h2>What the results show and do not show</h2>
-<div class="callout ok"><strong>Shows</strong><p>The library behaves as designed in closed loop: the steady state is exact and the anti-windup works. The numbers come from the board running the example program, and the interactive simulator below reproduces them.</p></div>
-<div class="callout warn"><strong>Does not show</strong><p>That the model values or the tuning are right for a real air heater. That needs a test on the real unit.</p></div>
+<h2>What the results tell us</h2>
+<p>They show that the library does what it was designed to do in a closed loop: the steady state is exact and the anti-windup works. The numbers come from the board running the example program, and the simulator further down reproduces them. They say nothing yet about a real heater, which is covered under <a href="discussion.html#limits">limits</a>.</p>
 </section>
 
 <section id="explore">
 <h2>Try it: interactive simulator</h2>
-<p>This simulator runs the same equations as the library, in the browser. Change the tuning and compare with the reported results. With the reference tuning it should show 6.3 % overshoot and 28.5 s settling.</p>
+<p>This simulator runs the same equations as the library, in the browser. Change the tuning and see how the response reacts.</p>
 <div class="sim">
 <div>
 <fieldset style="border:0;padding:0;margin:0">
@@ -107,5 +106,5 @@ script: sim.js
 <div class="kpis" id="sim-kpis" aria-live="polite"></div>
 </div>
 </div>
-<p class="sketch-note">Simulator values for the step test with the reference tuning: overshoot 6.3 %, settling time 28.5 s, IAE 49.9 &deg;C&middot;s, final control signal 1.857 V. Times can differ by 0.1 s from the board results, because the board uses 32-bit floating point numbers.</p>
+<p class="sketch-note">Reference values for the step test: overshoot 6.3 %, settling time 28.5 s, IAE 49.9 &deg;C&middot;s, final control signal 1.857 V. Times can differ by 0.1 s from the board results, because the board uses 32-bit floating point numbers.</p>
 </section>

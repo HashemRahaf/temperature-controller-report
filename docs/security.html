@@ -63,7 +63,7 @@
 <div class="table-wrap"><table>
 <thead><tr><th>#</th><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Measure and remaining risk</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>A key leaks</td><td>Medium</td><td>High</td><td>Keys kept in an excluded file, regenerated if ever shown. One key was shown once during development and was regenerated. Remaining: leaked keys give access until they are replaced.</td></tr>
+<tr><td>1</td><td>A key leaks</td><td>Medium</td><td>High</td><td>Keys are regenerated if they are ever shown, which happened once during development. Until replaced, a leaked key gives access.</td></tr>
 <tr><td>2</td><td>Forged command with a leaked command key</td><td>Medium</td><td>Medium</td><td>Range checks limit what a command can do. A valid but unwanted setpoint is still possible. Idea not done: a maximum step size for remote setpoints.</td></tr>
 <tr><td>3</td><td>Eavesdropping or a fake server</td><td>Low</td><td>Medium</td><td>HTTPS with certificate check, tested (see below).</td></tr>
 <tr><td>4</td><td>Remote clearing of the over-temperature fault</td><td>Low</td><td>High</td><td>Not possible: the fault is cleared on the serial port only.</td></tr>
@@ -91,7 +91,7 @@
 <div class="table-wrap"><table>
 <thead><tr><th>Item</th><th>Status</th><th>Basis</th></tr></thead>
 <tbody>
-<tr><td>I1 Weak or hardcoded credentials</td><td>Gap</td><td>Keys are compiled into the firmware. The file is excluded from version control. Flash read-out protection not checked.</td></tr>
+<tr><td>I1 Weak or hardcoded credentials</td><td>Gap</td><td>Keys are compiled into the firmware. Flash read-out protection was not checked.</td></tr>
 <tr><td>I2 Insecure network services</td><td>OK by design</td><td>The firmware only makes outgoing secure connections and offers no server. Not scanned.</td></tr>
 <tr><td>I3 Insecure ecosystem interfaces</td><td>Partly</td><td>Separate keys, command number, range checks. A leaked command key can still send valid setpoints.</td></tr>
 <tr><td>I4 No secure update mechanism</td><td>Gap by design</td><td>Updates only by USB cable, which needs physical access.</td></tr>
