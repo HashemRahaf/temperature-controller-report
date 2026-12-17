@@ -456,8 +456,8 @@ window.CORPUS = {
    "page": "ai-use",
    "pageTitle": "AI use",
    "url": "ai-use.html#ai-by-hand",
-   "title": "What was done by hand",
-   "text": "Chose the scope, the operator screen type and the improvements. Built and rewired the breadboard circuit and made all multimeter measurements. Created the cloud account and channels, set them to private, and entered all keys and WiFi values. Keys were kept out of the AI chat on purpose after a first mistake: screenshots with keys were shown, and the keys were regenerated. Uploaded the programs and ran all tests on the real board. Wrote or changed parts of the code."
+   "title": "The author’s own contribution",
+   "text": "Chose the scope, the design, the operator screen and the improvements. Set up and wired the hardware, found and fixed wiring faults with multimeter checks, and tested everything on the real board. Wrote or changed parts of the controller library, the firmware and the operator screen. Chose the controller tuning and parameters. Created the cloud account and private channels and entered all keys. Keys were kept out of the AI chat on purpose after a first mistake: screenshots with keys were shown, and the keys were regenerated. Ran the security tests and judged the risks."
   },
   {
    "id": "ai-use-ai-checked",
